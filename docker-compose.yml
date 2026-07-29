@@ -135,6 +135,32 @@ services:
       - "traefik.http.routers.navidrome.tls.certresolver=letsencrypt"
       - "traefik.http.services.navidrome.loadbalancer.server.port=4533"
 
+  static:
+    image: sigoden/dufs:v0.46.0
+    container_name: static
+    restart: unless-stopped
+    user: "1000:1000"
+    depends_on:
+      - traefik
+    command: [ "/data" ]                  # ENTRYPOINT образа — /bin/dufs, тут только путь раздачи
+    volumes:
+      - ${STATIC_DATA_PATH}:/data         # Загруженные страницы и игры
+    environment:
+      - TZ=${TIME_ZONE}
+      - DUFS_ALLOW_UPLOAD=true
+      - DUFS_ALLOW_DELETE=true
+      - DUFS_ALLOW_SEARCH=true
+      # Владельцу чтение+запись, анонимам только чтение. Правила разделяются "|"
+      - "DUFS_AUTH=${STATIC_ADMIN_USER:-admin}:${STATIC_ADMIN_PASSWORD:?Variable is not set or empty}@/:rw|@/"
+    # healthcheck намеренно отсутствует: образ собран на scratch, внутри нет ни shell,
+    # ни wget, ни curl — выполнить проверку нечем
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.static.rule=Host(`${STATIC_DOMAIN}`)"
+      - "traefik.http.routers.static.entrypoints=websecure"
+      - "traefik.http.routers.static.tls.certresolver=letsencrypt"
+      - "traefik.http.services.static.loadbalancer.server.port=5000"
+
   qbittorrent:
     container_name: torrent
     image: qbittorrentofficial/qbittorrent-nox:5.1.4-2
