@@ -190,6 +190,8 @@ services:
     volumes:
       - ${PROMETHEUS_DATA_PATH:-./volumes/prometheus/data}:/prometheus
       - ./docker/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      # API-ключ llama-server для скрейпинга /metrics; файл должен создать владелец
+      - ./volumes/llama/api-key:/etc/prometheus/llama-api-key:ro
 
   # Образ переехал на ghcr.io: gcr.io/cadvisor/cadvisor помечен deprecated
   cadvisor:

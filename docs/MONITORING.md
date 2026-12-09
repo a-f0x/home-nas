@@ -3,17 +3,21 @@
 Стек мониторинга в `docker-compose.yml`: **Prometheus** (сбор и хранение метрик), **cAdvisor**
 (метрики контейнеров), **node-exporter** (метрики хоста: CPU, память, диск), **Grafana** (дашборды).
 Всё внутри сети `homeserver-net`, за Traefik не выставляется — доступ только по локальному IP сервера.
+Отдельно скрейпится **llama-server** на хосте 192.168.88.48 (вне docker, systemd-юнит).
 
 ## Запуск
 
 1. В `.env` задать `GRAFANA_ADMIN_PASSWORD` (пароль администратора Grafana).
-2. `docker compose up -d prometheus cadvisor node-exporter grafana`
-3. Открыть `http://IP_сервера:3000`, логин `admin`, пароль из `.env`.
-4. Датасорс Prometheus поднимается автоматически из
+2. Создать файл `volumes/llama/api-key` с API-ключом llama-server (одна строка, без переноса
+   в конце: `printf %s 'КЛЮЧ' > volumes/llama/api-key`). Без файла prometheus не стартует —
+   он монтируется в контейнер как `credentials_file` для скрейпинга `/metrics`.
+3. `docker compose up -d prometheus cadvisor node-exporter grafana`
+4. Открыть `http://IP_сервера:3000`, логин `admin`, пароль из `.env`.
+5. Датасорс Prometheus поднимается автоматически из
    `docker/grafana/provisioning/datasources/prometheus.yml` — в UI он нередактируемый
    (это нормально для provisioned), менять в файле и пересоздавать контейнер.
-5. Проверить цели: `http://IP_сервера:9090/targets` — все три (prometheus, cadvisor,
-   node-exporter) должны быть UP.
+6. Проверить цели: `http://IP_сервера:9090/targets` — все четыре (prometheus, cadvisor,
+   node-exporter, llama-cpp) должны быть UP.
 
 ## Переменные в .env
 
@@ -32,7 +36,8 @@
 | 9100 | node-exporter | только внутри docker-сети (Prometheus) |
 
 Prometheus, cAdvisor и node-exporter хостовые порты не публикуют — снаружи ничего, кроме
-Grafana, не видно.
+Grafana, не видно. llama-server (192.168.88.48:8080) живёт на другом хосте: Prometheus
+скрейпит его по локалке, хостовые порты на стороне мониторинга не нужны.
 
 ## Данные и бэкап
 
@@ -44,7 +49,13 @@ Grafana, не видно.
 
 ## Дашборды
 
-Импорт из [grafana.com/dashboards](https://grafana.com/grafana/dashboards/) (Dashboards → Import,
+В `docker/grafana/provisioning/dashboards/json/` лежат провижининг-дашборды (подхватываются
+автоматически, в UI не редактируются): **cadvisor.json** (метрики контейнеров),
+**node-exporter-full.json** (метрики хоста), **llama-cpp.json** (инференс llama-server на
+192.168.88.48: скорость генерации и промпта, кэш промпта, очередь запросов, эффективность
+MTP-спекуляции, KV-кэш).
+
+Дополнительно можно импортировать из [grafana.com/dashboards](https://grafana.com/grafana/dashboards/) (Dashboards → Import,
 указать ID):
 
 - **1860** — Node Exporter Full (метрики хоста);
@@ -56,6 +67,10 @@ Grafana, не видно.
   (`sudo netstat -tulpn | grep :3000`); в `.env` задан `GRAFANA_ADMIN_PASSWORD`.
 - **Цель DOWN в `/targets`**: смотреть логи exporter-а (`docker compose logs cadvisor`),
   контейнеры подняты (`docker compose ps`).
+- **Цель llama-cpp DOWN с 401**: API-ключ в `volumes/llama/api-key` не совпадает с ключом
+  llama-server на 192.168.88.48 (`LLAMA_ARG_API_KEY` / `--api-key` в его юните).
+- **Цель llama-cpp DOWN с 501 на `/metrics`**: llama-server запущен без флага `--metrics` —
+  добавить его в ExecStart юнита `llama-server.service` и перезапустить сервис.
 - **Дашборды не импортировались**: датасорс должен быть Prometheus (проверка: Connections →
   Data sources); при импорте выбрать его в поле Data source.
 
