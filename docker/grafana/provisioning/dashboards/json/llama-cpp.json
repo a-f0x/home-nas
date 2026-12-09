@@ -2,10 +2,13 @@
   "uid": "llama-cpp",
   "title": "llama.cpp — инференс (192.168.88.48)",
   "description": "Метрики llama-server с хоста 192.168.88.48: скорость генерации и обработки промпта, кэш промпта, очередь запросов, спекулятивное декодирование (MTP), KV-кэш.",
-  "tags": ["llama-cpp", "monitoring"],
+  "tags": [
+    "llama-cpp",
+    "monitoring"
+  ],
   "timezone": "browser",
   "schemaVersion": 39,
-  "version": 1,
+  "version": 2,
   "editable": true,
   "graphTooltip": 1,
   "refresh": "30s",
@@ -21,12 +24,55 @@
   },
   "panels": [
     {
+      "id": 100,
+      "type": "stat",
+      "title": "Скорость генерации (последняя)",
+      "description": "Gauge llama-server: скорость декода последнего запроса без усреднения. 0 — сервер простаивает.",
+      "datasource": null,
+      "gridPos": {
+        "h": 5,
+        "w": 6,
+        "x": 0,
+        "y": 0
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "llamacpp:predicted_tokens_seconds"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "decimals": 1,
+          "colorMode": "value",
+          "graphMode": "none"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "auto"
+      }
+    },
+    {
       "id": 1,
       "type": "stat",
       "title": "Генерация, токенов/с",
       "description": "Скорость генерации за последние 5 минут: rate от llamacpp:tokens_predicted_total.",
       "datasource": null,
-      "gridPos": { "h": 5, "w": 6, "x": 0, "y": 0 },
+      "gridPos": {
+        "h": 5,
+        "w": 6,
+        "x": 0,
+        "y": 5
+      },
       "targets": [
         {
           "refId": "A",
@@ -43,7 +89,11 @@
         "overrides": []
       },
       "options": {
-        "reduceOptions": { "calcs": ["lastNotNull"] },
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
         "colorMode": "value",
         "graphMode": "area",
         "textMode": "auto"
@@ -55,7 +105,12 @@
       "title": "Обработка промпта, токенов/с",
       "description": "Скорость обработки промпта (prefill) за последние 5 минут: rate от llamacpp:prompt_tokens_total.",
       "datasource": null,
-      "gridPos": { "h": 5, "w": 6, "x": 6, "y": 0 },
+      "gridPos": {
+        "h": 5,
+        "w": 6,
+        "x": 6,
+        "y": 5
+      },
       "targets": [
         {
           "refId": "A",
@@ -72,7 +127,11 @@
         "overrides": []
       },
       "options": {
-        "reduceOptions": { "calcs": ["lastNotNull"] },
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
         "colorMode": "value",
         "graphMode": "area",
         "textMode": "auto"
@@ -84,7 +143,12 @@
       "title": "Запросов в работе",
       "description": "Текущее число обрабатываемых запросов (llamacpp:requests_processing).",
       "datasource": null,
-      "gridPos": { "h": 5, "w": 6, "x": 12, "y": 0 },
+      "gridPos": {
+        "h": 5,
+        "w": 6,
+        "x": 12,
+        "y": 5
+      },
       "targets": [
         {
           "refId": "A",
@@ -101,7 +165,11 @@
         "overrides": []
       },
       "options": {
-        "reduceOptions": { "calcs": ["lastNotNull"] },
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
         "colorMode": "value",
         "graphMode": "none",
         "textMode": "auto"
@@ -113,7 +181,12 @@
       "title": "Запросов в очереди",
       "description": "Текущее число отложенных запросов (llamacpp:requests_deferred).",
       "datasource": null,
-      "gridPos": { "h": 5, "w": 6, "x": 18, "y": 0 },
+      "gridPos": {
+        "h": 5,
+        "w": 6,
+        "x": 18,
+        "y": 5
+      },
       "targets": [
         {
           "refId": "A",
@@ -130,7 +203,11 @@
         "overrides": []
       },
       "options": {
-        "reduceOptions": { "calcs": ["lastNotNull"] },
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
         "colorMode": "value",
         "graphMode": "none",
         "textMode": "auto"
@@ -142,7 +219,12 @@
       "title": "Скорость токенов, токенов/с",
       "description": "Промпт (prefill) и генерация (decode) за 5-минутное окно.",
       "datasource": null,
-      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 5 },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 10
+      },
       "targets": [
         {
           "refId": "A",
@@ -168,8 +250,15 @@
         "overrides": []
       },
       "options": {
-        "legend": { "displayMode": "list", "placement": "bottom", "showLegend": true },
-        "tooltip": { "mode": "multi", "sort": "desc" }
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
       }
     },
     {
@@ -178,7 +267,12 @@
       "title": "Кэш промпта, % токенов из кэша",
       "description": "Доля токенов промпта, взятых из кэша, а не пересчитанных: prompt_tokens_cached_total к prompt_tokens_total. Высокий процент — повторяющийся контекст (системный промпт, история диалога).",
       "datasource": null,
-      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 5 },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 10
+      },
       "targets": [
         {
           "refId": "A",
@@ -201,8 +295,15 @@
         "overrides": []
       },
       "options": {
-        "legend": { "displayMode": "list", "placement": "bottom", "showLegend": true },
-        "tooltip": { "mode": "multi", "sort": "desc" }
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
       }
     },
     {
@@ -211,7 +312,12 @@
       "title": "MTP: доля принятых черновых токенов, %",
       "description": "Эффективность спекулятивного декодирования: принятые черновые токены к зачерненным. Принятые — это ускорение без потери качества; чем выше, тем больше выигрыш от draft-модели.",
       "datasource": null,
-      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 13 },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 18
+      },
       "targets": [
         {
           "refId": "A",
@@ -234,8 +340,15 @@
         "overrides": []
       },
       "options": {
-        "legend": { "displayMode": "list", "placement": "bottom", "showLegend": true },
-        "tooltip": { "mode": "multi", "sort": "desc" }
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
       }
     },
     {
@@ -244,7 +357,12 @@
       "title": "MTP: принятые токены по позициям черновика, токенов/с",
       "description": "Сколько черновых токенов принимается на каждой позиции (position=0 — первый черновик). Падение с позицией — норма; провал на position=0 означает, что draft-модель почти не угадывает.",
       "datasource": null,
-      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 13 },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 18
+      },
       "targets": [
         {
           "refId": "A",
@@ -260,14 +378,23 @@
             "drawStyle": "bars",
             "fillOpacity": 40,
             "lineWidth": 1,
-            "stacking": { "mode": "normal" }
+            "stacking": {
+              "mode": "normal"
+            }
           }
         },
         "overrides": []
       },
       "options": {
-        "legend": { "displayMode": "list", "placement": "bottom", "showLegend": true },
-        "tooltip": { "mode": "multi", "sort": "desc" }
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
       }
     },
     {
@@ -276,7 +403,12 @@
       "title": "KV-кэш: максимум токенов и занятые слоты",
       "description": "n_tokens_max — пик числа токенов, обработанных сервером за сессию (максимальный контекст). n_busy_slots_per_decode — сколько слотов параллельно декодируются.",
       "datasource": null,
-      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 21 },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 26
+      },
       "targets": [
         {
           "refId": "A",
@@ -302,8 +434,15 @@
         "overrides": []
       },
       "options": {
-        "legend": { "displayMode": "list", "placement": "bottom", "showLegend": true },
-        "tooltip": { "mode": "multi", "sort": "desc" }
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
       }
     },
     {
@@ -312,7 +451,12 @@
       "title": "Всего обработано токенов",
       "description": "Накопительные счётчики с момента запуска llama-server: промпт (включая кэш отдельно) и сгенерированные токены.",
       "datasource": null,
-      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 21 },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 26
+      },
       "targets": [
         {
           "refId": "A",
@@ -343,8 +487,15 @@
         "overrides": []
       },
       "options": {
-        "legend": { "displayMode": "list", "placement": "bottom", "showLegend": true },
-        "tooltip": { "mode": "multi", "sort": "desc" }
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
       }
     }
   ]
