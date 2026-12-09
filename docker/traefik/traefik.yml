@@ -5,7 +5,6 @@
 # API и Dashboard
 api:
   dashboard: true  # Включить dashboard
-  insecure: true   # Dashboard доступен без HTTPS (только для локальной сети!)
 
 # Entry Points (порты)
 entryPoints:
@@ -18,12 +17,17 @@ entryPoints:
           to: websecure
           scheme: https
           permanent: true
-  
+
   websecure:
     address: ":443"
     http:
       tls:
         certResolver: letsencrypt
+
+  # Отдельный entrypoint для dashboard: порт 8080, без HTTPS,
+  # защищён middleware basicAuth (см. http.middlewares.dashboard-auth)
+  dashboard:
+    address: ":8080"
 
 # Провайдеры
 providers:
@@ -32,11 +36,16 @@ providers:
     exposedByDefault: false  # Только контейнеры с traefik.enable=true
     network: homeserver-net
 
+  # Статический конфиг: роутер и middleware для dashboard
+  file:
+    filename: /traefik-dynamic.yml
+    watch: true
+
 # Let's Encrypt
 certificatesResolvers:
   letsencrypt:
     acme:
-      email: f0x@ton618.ru
+      email: f0x@ton618.ru  # <-- замените на свой email для уведомлений Let's Encrypt
       storage: /acme.json
       # Используйте HTTP challenge
       httpChallenge:
