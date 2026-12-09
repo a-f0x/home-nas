@@ -181,10 +181,11 @@ services:
 
   # LTS-линия 3.13: содержит security-патч net/http от 02.12.2026 (v3.13.6)
   prometheus:
-    image: prom/prometheus:v3.13.6
+    image: prom/prometheus:v3.13.5
     container_name: prometheus
     restart: unless-stopped
     command:
+      - --config.file=/etc/prometheus/prometheus.yml
       - --storage.tsdb.retention.time=15d
     volumes:
       - ${PROMETHEUS_DATA_PATH:-./volumes/prometheus/data}:/prometheus

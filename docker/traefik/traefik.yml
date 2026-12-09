@@ -45,7 +45,7 @@ providers:
 certificatesResolvers:
   letsencrypt:
     acme:
-      email: you@example.com  # <-- замените на свой email для уведомлений Let's Encrypt
+      email: f0x@ton618.ru  # <-- замените на свой email для уведомлений Let's Encrypt
       storage: /acme.json
       # Используйте HTTP challenge
       httpChallenge:
