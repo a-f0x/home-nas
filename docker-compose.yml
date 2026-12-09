@@ -179,6 +179,58 @@ services:
       - QBT_VERSION=5.1.4
       - QBT_WEBUI_PORT=${QBITTORRENT_LOCAL_PORT:-8082}
 
+  # LTS-линия 3.13: содержит security-патч net/http от 02.12.2026 (v3.13.6)
+  prometheus:
+    image: prom/prometheus:v3.13.6
+    container_name: prometheus
+    restart: unless-stopped
+    command:
+      - --storage.tsdb.retention.time=15d
+    volumes:
+      - ${PROMETHEUS_DATA_PATH:-./volumes/prometheus/data}:/prometheus
+      - ./docker/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+
+  # Образ переехал на ghcr.io: gcr.io/cadvisor/cadvisor помечен deprecated
+  cadvisor:
+    image: ghcr.io/google/cadvisor:v0.61.1
+    container_name: cadvisor
+    restart: unless-stopped
+    command:
+      - --docker_only=true
+    volumes:
+      - /:/rootfs:ro
+      - /var/run:/var/run:ro
+      - /sys:/sys:ro
+      - /var/lib/docker/:/var/lib/docker:ro
+      - /dev/disk/:/dev/disk:ro
+
+  node-exporter:
+    image: prom/node-exporter:v1.13.1
+    container_name: node-exporter
+    restart: unless-stopped
+    command:
+      - --path.procfs=/host/proc
+      - --path.sysfs=/host/sys
+      - --path.rootfs=/host/rootfs
+    volumes:
+      - /proc:/host/proc:ro
+      - /sys:/host/sys:ro
+      - /:/host/rootfs:ro
+
+  # Образ grafana/grafana-oss с 12.4 не обновляется, официальный — grafana/grafana
+  grafana:
+    image: grafana/grafana:13.3.2
+    container_name: grafana
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    volumes:
+      - ${GRAFANA_DATA_PATH:-./volumes/grafana}:/var/lib/grafana
+      - ./docker/grafana/provisioning:/etc/grafana/provisioning:ro
+    environment:
+      - TZ=${TIME_ZONE}
+      - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_ADMIN_PASSWORD:?Variable is not set or empty}
+
 networks:
   default:
     name: homeserver-net
