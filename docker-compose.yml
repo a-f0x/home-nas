@@ -10,6 +10,8 @@ services:
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock:ro  # Доступ к Docker API
       - ./docker/traefik/traefik.yml:/traefik.yml:ro  # Основная конфигурация
+      - ./docker/traefik/traefik-dynamic.yml:/traefik-dynamic.yml:ro  # Роутер и basic auth для dashboard
+      - ${TRAEFIK_DASHBOARD_HTPASSWD:-./volumes/traefik/htpasswd}:/htpasswd:ro  # Пользователи dashboard
       - ./volumes/traefik/acme.json:/acme.json        # Сертификаты Let's Encrypt
     environment:
       - TZ=${TIME_ZONE}
@@ -20,7 +22,7 @@ services:
     ports:
       - "3306:3306"
     volumes:
-      - ./volumes/mysql-data:/var/lib/mysql
+      - ${MYSQL_DATA:-./volumes/mysql-data}:/var/lib/mysql
     environment:
       - MYSQL_ROOT_PASSWORD=${MYSQL_ROOT_PASSWORD:-}
       - MYSQL_LOG_CONSOLE=true

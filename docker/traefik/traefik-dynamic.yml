@@ -1,0 +1,21 @@
+# =====================================================
+# Динамическая конфигурация Traefik
+# =====================================================
+# Роутер и middleware для dashboard. Basic auth: users из файла
+# ${TRAEFIK_DASHBOARD_HTPASSWD} (по умолчанию ./volumes/traefik/htpasswd),
+# формат строк "логин:хеш" (создать: htpasswd -nb admin your-password).
+
+http:
+  routers:
+    dashboard:
+      rule: "PathPrefix(`/`) || PathPrefix(`/api`)"
+      service: api@internal
+      entryPoints:
+        - dashboard
+      middlewares:
+        - dashboard-auth
+
+  middlewares:
+    dashboard-auth:
+      basicAuth:
+        usersFile: /htpasswd

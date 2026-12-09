@@ -8,6 +8,9 @@
 `sudo nano /etc/samba/smb.conf`
 
 ### Добавь в конец файла:
+
+`nasuser` — плейсхолдер, укажите своего пользователя хоста (у которого есть доступ к каталогу share).
+
 ```
 [share]
     comment = Home NAS Public Share
@@ -18,8 +21,8 @@
     guest only = yes
     create mask = 0775
     directory mask = 0775
-    force user = f0x
-    force group = f0x
+    force user = nasuser
+    force group = nasuser
     vfs objects = catia fruit streams_xattr
 ```
 ### Перезапустить самбу.
